@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Key Gacha</title>
+<style>
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: #0f0f0f;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: #1a1a1a;
+    padding: 30px;
+    border-radius: 18px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+button {
+    background: linear-gradient(135deg, #00ffcc, #00bfa6);
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 12px;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#status {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+#key {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #00ffcc;
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.show {
+    opacity: 1 !important;
+}
+
+#cooldown {
+    font-size: 12px;
+    margin-top: 8px;
+    color: #777;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎁 Key Gacha</h2>
+    <button id="rollBtn" onclick="roll()">Get Key</button>
+    <div id="cooldown"></div>
+    <div id="status"></div>
+    <div id="key"></div>
+</div>
+
+<script>
+const keys = [
+"Free_Lux_4821","Free_Lux_7392","Free_Lux_1058","Free_Lux_6673","Free_Lux_2914",
+"Free_Lux_8840","Free_Lux_3567","Free_Lux_9201","Free_Lux_4785","Free_Lux_6132",
+"Free_Lux_7420","Free_Lux_1986","Free_Lux_3059","Free_Lux_8674","Free_Lux_5541",
+"Free_Lux_2297","Free_Lux_9903","Free_Lux_6718","Free_Lux_1435","Free_Lux_8082",
+"Free_Lux_3649","Free_Lux_5170","Free_Lux_9264","Free_Lux_2381","Free_Lux_7596",
+"Free_Lux_4123","Free_Lux_6845","Free_Lux_9731","Free_Lux_1502","Free_Lux_8367",
+"Free_Lux_2975","Free_Lux_4088","Free_Lux_6610","Free_Lux_1193","Free_Lux_7854",
+"Free_Lux_5026","Free_Lux_9442","Free_Lux_6739","Free_Lux_2148","Free_Lux_3907",
+"Free_Lux_8571","Free_Lux_4682","Free_Lux_7219","Free_Lux_3046","Free_Lux_5983",
+"Free_Lux_8827","Free_Lux_1674","Free_Lux_7398","Free_Lux_4501","Free_Lux_6295",
+"Free_Lux_3127","Free_Lux_9084","Free_Lux_1769","Free_Lux_5472","Free_Lux_8206",
+"Free_Lux_2635","Free_Lux_6941","Free_Lux_1357","Free_Lux_7770","Free_Lux_4863",
+"Free_Lux_9182","Free_Lux_2409","Free_Lux_6534","Free_Lux_8097","Free_Lux_3712",
+"Free_Lux_5228","Free_Lux_9665","Free_Lux_1480","Free_Lux_7316","Free_Lux_2849",
+"Free_Lux_6157","Free_Lux_9023","Free_Lux_3371","Free_Lux_7584","Free_Lux_4690",
+"Free_Lux_8213","Free_Lux_1936","Free_Lux_6042","Free_Lux_8759","Free_Lux_4207",
+"Free_Lux_5321","Free_Lux_7748","Free_Lux_2190","Free_Lux_6602","Free_Lux_1187",
+"Free_Lux_9034","Free_Lux_4471","Free_Lux_8259","Free_Lux_3710","Free_Lux_6928",
+"Free_Lux_1543","Free_Lux_8891","Free_Lux_2306","Free_Lux_7645","Free_Lux_5129",
+"Free_Lux_6780","Free_Lux_9412","Free_Lux_3005","Free_Lux_8579","Free_Lux_4263",
+"Free_Lux_7194","Free_Lux_5831","Free_Lux_2607","Free_Lux_9981","Free_Lux_3456",
+"Free_Lux_7703","Free_Lux_6114","Free_Lux_4829","Free_Lux_1938","Free_Lux_8642",
+"Free_Lux_5376","Free_Lux_7091","Free_Lux_2814","Free_Lux_6507","Free_Lux_9325",
+"Free_Lux_1740","Free_Lux_4982","Free_Lux_8036","Free_Lux_6274","Free_Lux_2159",
+"Free_Lux_7443","Free_Lux_5698","Free_Lux_3187","Free_Lux_9906","Free_Lux_4520",
+"Free_Lux_8361","Free_Lux_2015","Free_Lux_6789","Free_Lux_5432","Free_Lux_8124",
+"Free_Lux_3765","Free_Lux_9517","Free_Lux_1049","Free_Lux_6893","Free_Lux_2571",
+"Free_Lux_7338","Free_Lux_4180","Free_Lux_9026","Free_Lux_1654","Free_Lux_8473",
+"Free_Lux_5201","Free_Lux_6397","Free_Lux_2840","Free_Lux_7115","Free_Lux_9962",
+"Free_Lux_3578","Free_Lux_4409","Free_Lux_6812","Free_Lux_1256","Free_Lux_8740",
+"Free_Lux_2983","Free_Lux_7601","Free_Lux_5194","Free_Lux_8437","Free_Lux_6028",
+"Free_Lux_1703","Free_Lux_9354","Free_Lux_4861","Free_Lux_7289","Free_Lux_3120"
+];
+
+let used = JSON.parse(localStorage.getItem("usedKeys")) || [];
+let lastRoll = localStorage.getItem("lastRoll") || 0;
+
+// cooldown
+function updateCooldown() {
+    const now = Date.now();
+    const diff = Math.floor((now - lastRoll) / 1000);
+    const remaining = 10 - diff;
+
+    const btn = document.getElementById("rollBtn");
+    const cd = document.getElementById("cooldown");
+
+    if (remaining > 0) {
+        btn.disabled = true;
+        cd.innerText = "Wait " + remaining + "s";
+    } else {
+        btn.disabled = false;
+        cd.innerText = "";
+    }
+}
+setInterval(updateCooldown, 300);
+
+// roll
+function roll() {
+    const status = document.getElementById("status");
+    const keyBox = document.getElementById("key");
+
+    keyBox.classList.remove("show");
+    keyBox.innerHTML = "";
+
+    status.innerHTML = "Connecting to server...";
+
+    setTimeout(() => status.innerHTML = "Authenticating...", 700);
+    setTimeout(() => status.innerHTML = "Generating key...", 1400);
+
+    setTimeout(() => {
+        if (used.length >= keys.length) {
+            status.innerHTML = "❌ No keys left";
+            return;
+        }
+
+        let index;
+        do {
+            index = Math.floor(Math.random() * keys.length);
+        } while (used.includes(index));
+
+        used.push(index);
+        localStorage.setItem("usedKeys", JSON.stringify(used));
+
+        const key = keys[index];
+        keyBox.innerHTML = key;
+        keyBox.classList.add("show");
+        status.innerHTML = "✅ Key ready";
+
+        lastRoll = Date.now();
+        localStorage.setItem("lastRoll", lastRoll);
+
+        // auto copy + reset
+        setTimeout(() => {
+            navigator.clipboard.writeText(key);
+            status.innerHTML = "📋 Copied!";
+
+            setTimeout(() => {
+                keyBox.classList.remove("show");
+                keyBox.innerHTML = "";
+                status.innerHTML = "";
+            }, 1200);
+
+        }, 800);
+
+    }, 2200);
+}
+</script>
+
+</body>
+</html>
